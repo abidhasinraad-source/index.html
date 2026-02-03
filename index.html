@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Live GPS Tracking</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+    }
+    #map {
+      height: 100vh;
+      width: 100%;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // Map তৈরি (কোনো default location নাই)
+    var map = L.map('map');
+
+    // OpenStreetMap layer
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    var marker = null;
+    var accuracyCircle = null;
+
+    // GPS START
+    if ("geolocation" in navigator) {
+      navigator.geolocation.watchPosition(
+        function (position) {
+          var lat = position.coords.latitude;
+          var lng = position.coords.longitude;
+          var accuracy = position.coords.accuracy;
+
+          // প্রথমবার location পেলে map center হবে
+          if (marker === null) {
+            marker = L.marker([lat, lng]).addTo(map);
+            map.setView([lat, lng], 16);
+          } else {
+            marker.setLatLng([lat, lng]);
+          }
+
+          // Accuracy circle
+          if (accuracyCircle) {
+            map.removeLayer(accuracyCircle);
+          }
+          accuracyCircle = L.circle([lat, lng], {
+            radius: accuracy
+          }).addTo(map);
+
+          console.log("GPS:", lat, lng, "Accuracy:", accuracy);
+        },
+        function (error) {
+          alert("GPS ERROR: " + error.message);
+        },
+        {
+          enableHighAccuracy: true,
+          maximumAge: 0,
+          timeout: 20000
+        }
+      );
+    } else {
+      alert("Geolocation not supported");
+    }
+  </script>
+</body>
+</html>
